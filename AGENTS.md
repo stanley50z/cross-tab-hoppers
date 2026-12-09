@@ -1,0 +1,17 @@
+# Cross-Tab Hoppers
+
+A Probably Stolen mod that makes hoppers work across every tab of their container. See `README.md` for behavior, build and testing.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are GitHub issues in `stanley50z/probably-stolen-hopper-mod`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical labels, each named after its role (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created when needed. See `docs/agents/domain.md`.

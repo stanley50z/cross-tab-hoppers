@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>cross_tab_hoppers_test</ID>
+  <Name>Cross-Tab Hoppers Tests (dev only)</Name>
+  <Author>stanley50z</Author>
+  <ModVersion>1.1.0</ModVersion>
+  <Description>Development-only end-to-end tests for Cross-Tab Hoppers, run by tests/run_e2e.py. Does nothing unless that script has left a trigger file. When triggered it starts a throwaway new game, runs the hopper scenarios, deletes that save slot again (the files capability is for this), and quits.</Description>
+  <GameVersions>
+    <Version>1.0.1</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies>
+    <Assembly>CrossTabHoppersTest.dll</Assembly>
+  </Assemblies>
+  <Capabilities>
+    <Capability>files</Capability>
+  </Capabilities>
+</Manifest>
