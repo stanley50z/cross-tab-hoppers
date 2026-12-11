@@ -1,0 +1,10 @@
+"workshopitem"
+{
+	"appid"            "4348910"
+	"publishedfileid"  "0"
+	"contentfolder"    "C:\\path\\to\\staging\\CrossTabHoppers"
+	"previewfile"      "C:\\path\\to\\probably-stolen-hopper-mod\\docs\\workshop\\preview.png"
+	"visibility"       "2"
+	"title"            "Cross-Tab Hoppers / 跨页料斗"
+	"changenote"       "1.0.0 - Initial release"
+}

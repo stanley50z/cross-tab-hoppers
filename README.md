@@ -48,6 +48,8 @@ The script prints the results, then checks that every existing save file is byte
 
 The test mod does nothing without the trigger, and it needs no `dev.txt`. One-time setup per machine, because the game lets only the player approve mods: run the script once (it installs the test mod and stops), activate **Cross-Tab Hoppers Tests (dev only)** and **Cross-Tab Hoppers** in the Mods menu (the test mod asks for the `files` capability, which it uses only to delete its own throwaway slot), turn on **Developer mode** for both so rebuilt DLLs load without a new approval, and quit.
 
+`python tests/run_e2e.py --demo` uses the same throwaway-game flow to open a five-tab Storage Bay with an Outlet Hopper for the Workshop preview image; [docs/workshop/page.md](docs/workshop/page.md) has the steps. [docs/workshop/PUBLISHING.md](docs/workshop/PUBLISHING.md) covers publishing to the Steam Workshop.
+
 With the main mod disabled, the scenarios give `2/7`: vanilla fails the five cross-tab scenarios and passes the two vanilla ones (single-tab containers, same-container tab-to-tab).
 
 ## Logs

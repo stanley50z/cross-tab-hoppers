@@ -7,31 +7,42 @@ using UnityEngine.SceneManagement;
 
 namespace CrossTabHoppersTest
 {
-    // Inert unless tests/run_e2e.py has written ModData/cross_tab_hoppers_test/run.flag. Then, from the
-    // main menu, it starts a throwaway new game, runs the scenarios, writes results.txt next to the flag,
-    // deletes the new save slot, puts the save-index counters back, and quits the game.
+    // Inert unless tests/run_e2e.py has left a trigger in ModData/cross_tab_hoppers_test/:
+    //   run.flag   starts a throwaway new game, runs the scenarios and writes results.txt;
+    //   demo.flag  starts a throwaway new game and leaves a five-tab Storage Bay open for a screenshot
+    //              until demo-done.flag appears.
+    // Either way it then deletes the new save slot, puts the save-index counters back, and quits the game.
     public sealed class TestEntry : IMod
     {
         public const string Id = "cross_tab_hoppers_test";
         public const string TriggerFile = "run.flag";
+        public const string DemoTriggerFile = "demo.flag";
+        public const string DemoDoneFile = "demo-done.flag";
         public const string ResultsFile = "results.txt";
         internal static ModLog Log;
+        private static Func<IEnumerator> pending;
 
         public void Init(ModManifest manifest)
         {
             Log = new ModLog(manifest);
-            if (!ModHelper.ModDataFileExists(Id, TriggerFile)) return;
-            ModHelper.DeleteModDataFile(Id, TriggerFile); // one run per trigger, even if the game crashes mid-run
+            pending = Consume(TriggerFile) ? () => Scenarios.RunAll(EndToEnd.Note)
+                : Consume(DemoTriggerFile) ? Demo.Show
+                : (Func<IEnumerator>)null;
+            if (pending == null) return;
             // The loader registers a mod as running only after Init and OnEnable return, and ModHelper refuses
             // coroutines before that. OnModAssetsLoaded fires for this mod once it is registered.
             ModHook.OnModAssetsLoaded += StartWhenLoaded;
         }
 
+        // One run per trigger, even if the game crashes mid-run.
+        private static bool Consume(string trigger) =>
+            ModHelper.ModDataFileExists(Id, trigger) && ModHelper.DeleteModDataFile(Id, trigger);
+
         private static void StartWhenLoaded(LoadedMod mod)
         {
             if (mod.Manifest.ID != Id) return;
             ModHook.OnModAssetsLoaded -= StartWhenLoaded;
-            if (ModHelper.StartCoroutine(Id, EndToEnd.Run()) == null) Log.Log("ABORT the game refused to start the test coroutine");
+            if (ModHelper.StartCoroutine(Id, EndToEnd.Run(pending())) == null) Log.Log("ABORT the game refused to start the test coroutine");
         }
 
         public void OnEnable() { }
@@ -43,7 +54,8 @@ namespace CrossTabHoppersTest
     {
         private static readonly List<string> lines = new List<string>();
 
-        public static IEnumerator Run()
+        // Wraps body (the scenarios or the demo) in a throwaway game: start it, run body in the store, clean up.
+        public static IEnumerator Run(IEnumerator body)
         {
             // The script launches the game without focus; an unfocused Unity player pauses, coroutines included.
             Application.runInBackground = true;
@@ -70,7 +82,7 @@ namespace CrossTabHoppersTest
             Note($"STORE throwaway game in save slot {slot}");
             try
             {
-                yield return Scenarios.RunAll(Note);
+                yield return body;
             }
             finally
             {
@@ -104,13 +116,13 @@ namespace CrossTabHoppersTest
             && PlayerStore.Instance != null && PlayerStore.Instance.saveSlotId >= 0
             && EmporiumEntry.Instance != null && EmporiumEntry.Instance.invElement != null;
 
-        private static IEnumerator WaitFor(Func<bool> condition, float seconds)
+        internal static IEnumerator WaitFor(Func<bool> condition, float seconds)
         {
             var deadline = Time.realtimeSinceStartup + seconds;
             while (!condition() && Time.realtimeSinceStartup < deadline) yield return null;
         }
 
-        private static void Note(string line)
+        internal static void Note(string line)
         {
             lines.Add(line);
             TestEntry.Log.Log(line);
@@ -121,6 +133,25 @@ namespace CrossTabHoppersTest
             if (abort != null) Note(abort);
             ModHelper.WriteModDataFileText(TestEntry.Id, TestEntry.ResultsFile, string.Join("\n", lines) + "\n");
             Application.Quit();
+        }
+    }
+
+    // The scene for the Workshop preview image: a Storage Bay expanded to five tabs with an Outlet Hopper in
+    // tab 1, its window open. Stays until the capture step writes demo-done.flag (at most 15 minutes).
+    internal static class Demo
+    {
+        public static IEnumerator Show()
+        {
+            ModHelper.DeleteModDataFile(TestEntry.Id, TestEntry.DemoDoneFile);
+            var fixture = new List<GameItem>();
+            var bay = Bay.Create(fixture, kits: 2);
+            Scenarios.Hopper(bay.Tabs[0], "outlet_hopper");
+            bay.Item.contentWindow.Show();
+            EndToEnd.Note("DEMO ready: a five-tab Storage Bay with an Outlet Hopper in tab 1 is open");
+            yield return EndToEnd.WaitFor(() => ModHelper.ModDataFileExists(TestEntry.Id, TestEntry.DemoDoneFile), 900f);
+            ModHelper.DeleteModDataFile(TestEntry.Id, TestEntry.DemoDoneFile);
+            Bay.Destroy(fixture);
+            EndToEnd.Note("DEMO done");
         }
     }
 
@@ -298,7 +329,7 @@ namespace CrossTabHoppersTest
             return item;
         }
 
-        private static GameItem Hopper(GameInventory grid, string id)
+        internal static GameItem Hopper(GameInventory grid, string id)
         {
             var hopper = Owned(ItemSpawner.Spawn(id));
             if (GraphUtils.TryAcceptAll(grid, hopper) > 0) throw new InvalidOperationException($"could not place {id}");

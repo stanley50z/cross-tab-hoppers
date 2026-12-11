@@ -92,6 +92,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--skip-build", action="store_true", help="use the DLLs already installed in Mods/")
     parser.add_argument("--timeout", type=int, default=600, help="seconds to wait for the game run")
+    parser.add_argument("--demo", action="store_true",
+                        help="instead of the scenarios, open a five-tab Storage Bay with an Outlet Hopper in a "
+                             "throwaway game and keep it until ModData/cross_tab_hoppers_test/demo-done.flag exists "
+                             "(for the Workshop preview image; see docs/workshop/make_preview.py)")
     args = parser.parse_args()
 
     exe = game_dir() / EXE_NAME
@@ -111,7 +115,8 @@ def main() -> int:
     MOD_DATA.mkdir(parents=True, exist_ok=True)
     results_file = MOD_DATA / "results.txt"
     results_file.unlink(missing_ok=True)
-    (MOD_DATA / "run.flag").write_text("run\n", encoding="utf-8")
+    trigger = MOD_DATA / ("demo.flag" if args.demo else "run.flag")
+    trigger.write_text("run\n", encoding="utf-8")
 
     log_mark = PLAYER_LOG.stat().st_mtime if PLAYER_LOG.exists() else 0
     print(f"launching {exe}")
@@ -125,7 +130,7 @@ def main() -> int:
     if not loaded:
         for pid in running_game_pids():
             subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
-        (MOD_DATA / "run.flag").unlink(missing_ok=True)
+        trigger.unlink(missing_ok=True)
         shutil.rmtree(backup, ignore_errors=True)
         print("test mod is not active: do the one-time setup in this script's docstring, then run again")
         return 2
@@ -136,6 +141,10 @@ def main() -> int:
         print("the test mod loaded but never started its run; stopping the game (see Player.log)")
         for pid in running_game_pids():
             subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
+    elif args.demo:
+        if wait_for_log("DEMO ready", deadline):
+            print(f"demo scene is open in the game; capture it, then create {MOD_DATA / 'demo-done.flag'}"
+                  " and the game cleans up and quits")
     else:
         print("test run started; waiting for the game to quit")
 
@@ -163,6 +172,8 @@ def main() -> int:
     print("save check: every existing save file and the save index are unchanged")
 
     results_file.unlink(missing_ok=True)
+    if args.demo:
+        return 0 if "DEMO done" in results and "CLEANUP" in results else 1
     match = re.search(r"RESULT (\d+)/(\d+) passed", results)
     return 0 if match and match.group(1) == match.group(2) and "CLEANUP" in results else 1
 
