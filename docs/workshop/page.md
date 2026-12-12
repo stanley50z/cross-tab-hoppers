@@ -54,7 +54,7 @@ For `changenote` in `item.vdf`:
 
 ### Primary preview image: [preview.png](preview.png)
 
-A five-tab Storage Bay with an Outlet Hopper in tab 1, arrows from the hopper to tabs 2-5, and the caption "Hoppers work across tabs". 1280x720 PNG, about 200 KB (Steam rejects preview files of 1 MB or more with `k_EResultLimitExceeded`; see [ISteamUGC](https://partner.steamgames.com/doc/api/ISteamUGC)).
+A five-tab Storage Bay with an Outlet Hopper in tab 1, arrows from the hopper to tabs 2-5, and the caption "Hoppers work across tabs" / 料斗可以跨页. The capture came from the game running in Chinese, so the script repaints the tab labels (第1页..第5页) as plain numbers 1-5. 1280x720 PNG, about 200 KB (Steam rejects preview files of 1 MB or more with `k_EResultLimitExceeded`; see [ISteamUGC](https://partner.steamgames.com/doc/api/ISteamUGC)).
 
 16:9 needs no safe area: the Workshop browse grid requests thumbnails at 322x181 with `ima=fit&letterbox=true` (checked on the [browse page](https://steamcommunity.com/workshop/browse/?appid=4348910)), and the in-game Mods menu fits the image into a 16:9 panel (`ModUIManager.ApplyPreview`).
 

@@ -5,8 +5,8 @@
 Inputs in docs/workshop/assets/, captured with `python tests/run_e2e.py --demo` (a throwaway game, no player save):
   bay-window.png        the five-tab Storage Bay window with an Outlet Hopper in tab 1, at 4K (4 screen px per game px)
   store-background.png  the whole game screen, downscaled to 1280x720
-The bay is shown from just above its tab strip, at 3 screen px per game px. Arrows arc from the hopper to tabs 2-5,
-and the caption reads "Hoppers work across tabs".
+The bay is shown from just above its tab strip, its tab labels repainted as 1-5. Arrows arc from the hopper to
+tabs 2-5, and the caption reads "Hoppers work across tabs" with the Chinese line 料斗可以跨页 under it.
 """
 
 from pathlib import Path
@@ -22,12 +22,24 @@ SCALE = 3.4  # output px per game px
 # Positions in game pixels inside bay-window.png (whose 4K capture has 4 screen px per game px).
 CROP = (0, 37, 184, 130)  # from just above the tab strip down through four grid rows
 START = (36, 59)  # top edge of the hopper near its right side, clear of the tab 1 label text
-TAB_TOPS = [(58, 40), (92, 40), (126, 40), (160, 40)]  # tabs 2-5, top centre
+TAB_CENTERS_X = [24, 58, 92, 126, 160]  # tabs 1-5
+TAB_TOP_Y = 40
+TAB_TOPS = [(x, TAB_TOP_Y) for x in TAB_CENTERS_X[1:]]  # arrow targets: tabs 2-5
+
+# The capture's tab labels read 第1页..第5页 (the game ran in Chinese); they are repainted as plain numbers.
+# Plate and text colours sampled from the capture: tab 1 is the selected tab.
+LABEL_BOX_Y = (162, 193)  # 4K px, label area inside the plates
+SELECTED_TAB = ((109, 109, 101), (217, 217, 217))
+OTHER_TAB = ((88, 87, 83), (196, 196, 176))
 
 ACCENT = (242, 184, 75)
 OUTLINE = (24, 20, 16)
 TEXT = (245, 242, 235)
 FONT = Path("C:/Windows/Fonts/seguibl.ttf")
+FONT_ZH = Path("C:/Windows/Fonts/msyhbd.ttc")
+TAB_FONT = Path("C:/Windows/Fonts/msyh.ttc")
+CAPTION_EN = ["Hoppers work", "across tabs"]
+CAPTION_ZH = "料斗可以跨页"
 
 
 def background() -> Image.Image:
@@ -36,10 +48,23 @@ def background() -> Image.Image:
     return Image.blend(bg, Image.new("RGB", (W, H), (12, 12, 16)), 0.62)
 
 
+def relabel_tabs(capture: Image.Image) -> Image.Image:
+    """Paints over each tab label with its plate colour and writes the tab number instead (4K coordinates)."""
+    draw = ImageDraw.Draw(capture)
+    font = ImageFont.truetype(str(TAB_FONT), 30)
+    top, bottom = LABEL_BOX_Y
+    for number, x in enumerate(TAB_CENTERS_X, start=1):
+        plate, ink = SELECTED_TAB if number == 1 else OTHER_TAB
+        cx = x * 4
+        draw.rectangle([cx - 44, top, cx + 44, bottom], fill=plate)
+        draw.text((cx, (top + bottom) / 2), str(number), font=font, fill=ink, anchor="mm")
+    return capture
+
+
 def window() -> Image.Image:
     """The bay's tab strip and top grid rows at SCALE, fading out at the bottom."""
     # The game draws text at screen resolution, not on the 4x pixel grid, so scale with LANCZOS to keep it legible.
-    capture = Image.open(ASSETS / "bay-window.png").convert("RGBA")
+    capture = relabel_tabs(Image.open(ASSETS / "bay-window.png").convert("RGBA"))
     part = capture.crop(tuple(v * 4 for v in CROP))
     win = part.resize((round(part.width * SCALE / 4), round(part.height * SCALE / 4)), Image.LANCZOS)
     fade = Image.new("L", win.size, 255)
@@ -75,19 +100,23 @@ def arrow(draw: ImageDraw.ImageDraw, start, end, peak_y):
 
 
 def caption(draw: ImageDraw.ImageDraw, left: int, right: int):
-    lines = ["Hoppers work", "across tabs"]
+    """English caption sized to fit the column, the Chinese line under it, then an accent bar."""
     size = 84
     while True:
         font = ImageFont.truetype(str(FONT), size)
-        if max(draw.textlength(line, font=font) for line in lines) <= right - left or size <= 40:
+        if max(draw.textlength(line, font=font) for line in CAPTION_EN) <= right - left or size <= 40:
             break
         size -= 2
+    font_zh = ImageFont.truetype(str(FONT_ZH), round(size * 0.82))
     line_h = int(size * 1.18)
-    y0 = (H - line_h * len(lines)) // 2
-    for i, line in enumerate(lines):
-        draw.text((left + 4, y0 + i * line_h + 5), line, font=font, fill=OUTLINE)
-        draw.text((left, y0 + i * line_h), line, font=font, fill=TEXT)
-    bar_y = y0 + len(lines) * line_h + 10
+    zh_h = int(size * 1.25)
+    y0 = (H - line_h * len(CAPTION_EN) - zh_h - 24) // 2
+    rows = [(line, font, y0 + i * line_h) for i, line in enumerate(CAPTION_EN)]
+    rows.append((CAPTION_ZH, font_zh, y0 + len(CAPTION_EN) * line_h + 8))
+    for text, f, y in rows:
+        draw.text((left + 4, y + 5), text, font=f, fill=OUTLINE)
+        draw.text((left, y), text, font=f, fill=TEXT)
+    bar_y = y0 + len(CAPTION_EN) * line_h + zh_h + 14
     draw.rectangle([left, bar_y, left + 140, bar_y + 10], fill=ACCENT)
 
 
