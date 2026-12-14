@@ -13,6 +13,10 @@ In vanilla, each tab of an expanded Storage Bay (and each tab of the HyperTech B
 
 The mod stores nothing in saves, so you can turn it off at any time.
 
+## License
+
+The mod's source code is available under the [MIT License](LICENSE). The license excludes game content shown in the Workshop screenshots.
+
 ## Build and install
 
 Requires the .NET SDK 6 or later.
