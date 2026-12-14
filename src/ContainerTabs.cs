@@ -25,8 +25,8 @@ namespace CrossTabHoppers
             return result;
         }
 
-        // Where an outlet in grid delivers: its own tab first, then the container's other tabs in order.
-        public static List<GameInventory> DeliveryOrder(GameInventory grid)
+        // Both intakes and outlets use their own tab first, then the remaining tabs in tab order.
+        public static List<GameInventory> HopperOrder(GameInventory grid)
         {
             var result = Of(grid);
             result.Remove(grid);

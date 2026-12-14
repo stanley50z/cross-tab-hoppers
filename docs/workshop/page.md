@@ -19,7 +19,7 @@ Use for release notes, social posts, or thumbnail subtitle text (Steam Workshop 
 
 ## Description
 
-Full Steam BBCode lives in [description.bbcode](description.bbcode), English first then Simplified Chinese. Uses only standard Steam BBCode tags (`[h2]`, `[b]`, `[list]`, `[olist]`, `[*]`, `[url]`, `[hr][/hr]`) verified against [Steam Formatting Help](https://steamcommunity.com/comment/Recommendation/formattinghelp).
+The [Workshop description](description.bbcode) uses [Steam BBCode](https://steamcommunity.com/comment/Recommendation/formattinghelp). Each language opens with two lines explaining what Intake and Outlet Hoppers do.
 
 ## Tags
 

@@ -59,9 +59,9 @@ namespace CrossTabHoppers
             var target = HopperHelper.FindOutlet(intake)?.parentInventory;
             if (source == null || target == null) return true;
 
-            var sources = ContainerTabs.Of(source);
+            var sources = ContainerTabs.HopperOrder(source);
             if (sources.Contains(target)) return true; // same container: keep vanilla tab-to-tab moves
-            var targets = ContainerTabs.DeliveryOrder(target);
+            var targets = ContainerTabs.HopperOrder(target);
             if (sources.Count == 1 && targets.Count == 1) return true;
 
             __result = Transfer(intake, sources, targets);
@@ -83,19 +83,18 @@ namespace CrossTabHoppers
             Vanilla.FlushAutoBlend(targets);
             var moved = 0;
             var stuck = 0;
-            foreach (var group in candidates.GroupBy(i => i.identifier))
+            // Count Keep across all tabs, but move items in tab order even when item kinds repeat.
+            var surplus = candidates.GroupBy(i => i.identifier)
+                .ToDictionary(group => group.Key, group => group.Sum(Vanilla.Units) - keep);
+            foreach (var item in candidates)
             {
-                // "Keep" counts the whole container, not each tab.
-                var surplus = group.Sum(Vanilla.Units) - keep;
-                foreach (var item in group)
-                {
-                    if (surplus <= 0) break;
-                    var want = Mathf.Min(Vanilla.Units(item), surplus);
-                    var placed = Vanilla.Deliver(targets, item, want);
-                    moved += placed;
-                    stuck += want - placed;
-                    surplus -= placed;
-                }
+                var kind = item.identifier;
+                if (surplus[kind] <= 0) continue;
+                var want = Mathf.Min(Vanilla.Units(item), surplus[kind]);
+                var placed = Vanilla.Deliver(targets, item, want);
+                moved += placed;
+                stuck += want - placed;
+                surplus[kind] -= placed;
             }
             if (moved > 0) Vanilla.FlushAutoBlend(targets);
             return (moved, stuck);
@@ -127,7 +126,7 @@ namespace CrossTabHoppers
                     if (!Vanilla.Passes(HopperHelper.GetFilterMode(intake), new HashSet<string>(HopperHelper.GetFilterList(intake)), item)) continue;
                     var target = HopperHelper.FindOutlet(intake)?.parentInventory;
                     if (target == null || sources.Contains(target)) continue;
-                    var targets = ContainerTabs.DeliveryOrder(target);
+                    var targets = ContainerTabs.HopperOrder(target);
                     if (sources.Count == 1 && targets.Count == 1) continue; // vanilla already tried this pair
 
                     Vanilla.FlushAutoBlend(targets);

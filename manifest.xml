@@ -3,8 +3,8 @@
   <ID>cross_tab_hoppers</ID>
   <Name>Cross-Tab Hoppers / 跨页料斗</Name>
   <Author>stanley50z</Author>
-  <ModVersion>1.0.0</ModVersion>
-  <Description>Hoppers work across every tab of the container they sit in. An Intake Hopper pulls from all tabs, and an Outlet Hopper fills its own tab first, then the other tabs. Intake and Outlet in the same container keep the vanilla tab-to-tab behavior. / 料斗作用于所在容器的所有分页：入料斗从所有分页取货，出料斗先填满自己所在分页，再依次放入其他分页。同一容器内的入料斗与出料斗保持原版的分页间搬运。</Description>
+  <ModVersion>1.0.1</ModVersion>
+  <Description>Intake and Outlet Hoppers work across all tabs in their container. Both use their own tab first. Links within the same container still move items between the two linked tabs. / 进料斗和出料斗可以跨页取放物品，都会优先使用自己所在的那一页。同一容器内相连的料斗仍然只在两者所在的分页之间搬运物品。</Description>
   <GameVersions>
     <Version>1.0.1</Version>
   </GameVersions>

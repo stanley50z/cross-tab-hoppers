@@ -204,6 +204,7 @@ namespace CrossTabHoppersTest
 
             Run("single-tab containers behave as vanilla", SingleTabControl);
             Run("intake pulls from every tab of its container", IntakePullsAllTabs);
+            Run("intake takes all item kinds from its own tab first", IntakePrioritizesOwnTab);
             Run("outlet spills into the other tabs when its tab is full", OutletSpillsAcrossTabs);
             Run("keep counts the whole container", KeepCountsContainerTotal);
             Run("intake and outlet in the same container keep vanilla tab-to-tab moves", SameContainerStaysVanilla);
@@ -260,6 +261,33 @@ namespace CrossTabHoppersTest
             return Expect(("source", Count(source.Tabs, Ware), 0), ("target", Count(target.Tabs, Ware), 5));
         });
 
+        // Both tabs hold the same two kinds. Grouping transfers by kind would start on
+        // tab 1 before the second kind from the intake's own tab reaches the outlet.
+        private static string IntakePrioritizesOwnTab() => WithFixture(fixture =>
+        {
+            var source = Bay.Create(fixture, kits: 1);
+            var target = Bay.Create(fixture, kits: 0);
+            var intake = Hopper(source.Tabs[1], "intake_hopper");
+            HopperHelper.Link(intake, Hopper(target.Tabs[0], "outlet_hopper"));
+            foreach (var tab in source.Tabs.Take(2))
+            {
+                Put(tab, Ware, 1);
+                Put(tab, Filler, 1);
+            }
+
+            var received = new HashSet<string>();
+            var leftOnFirst = -1;
+            target.Tabs[0].onSlotAddItemEndFunc += (item, _, __) =>
+            {
+                if (received.Add(item.identifier) && received.Count == 2)
+                    leftOnFirst = source.Tabs[0].childItems.Count();
+            };
+            HopperHelper.RunAndRecord(intake);
+            return Expect(("tab 1 when both kinds arrived", leftOnFirst, 2),
+                ("ingots delivered", Count(target.Tabs, Ware), 2),
+                ("scrap delivered", Count(target.Tabs, Filler), 2));
+        });
+
         private static string OutletSpillsAcrossTabs() => WithFixture(fixture =>
         {
             var source = Bay.Create(fixture, kits: 0);
@@ -278,13 +306,17 @@ namespace CrossTabHoppersTest
         {
             var source = Bay.Create(fixture, kits: 1);
             var target = Bay.Create(fixture, kits: 0);
-            var intake = Hopper(source.Tabs[0], "intake_hopper");
+            var intake = Hopper(source.Tabs[1], "intake_hopper");
             HopperHelper.Link(intake, Hopper(target.Tabs[0], "outlet_hopper"));
-            intake.ModifyTag("HOPPER_KEEP_INT", s => s.Enable().SetInt(2));
-            Put(source.Tabs[1], Ware, 3);
+            intake.ModifyTag("HOPPER_KEEP_INT", s => s.Enable().SetInt(3));
+            Put(source.Tabs[0], Ware, 2);
+            Put(source.Tabs[1], Ware, 1);
             Put(source.Tabs[2], Ware, 2);
             HopperHelper.RunAndRecord(intake);
-            return Expect(("source", Count(source.Tabs, Ware), 2), ("target", Count(target.Tabs, Ware), 3));
+            return Expect(("tab 1", Count(new[] { source.Tabs[0] }, Ware), 1),
+                ("intake tab", Count(new[] { source.Tabs[1] }, Ware), 0),
+                ("tab 3", Count(new[] { source.Tabs[2] }, Ware), 2),
+                ("target", Count(target.Tabs, Ware), 2));
         });
 
         private static string SameContainerStaysVanilla() => WithFixture(fixture =>

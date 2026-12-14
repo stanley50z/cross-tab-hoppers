@@ -2,6 +2,8 @@
 
 A Probably Stolen mod that makes hoppers work across every tab of their container. See `README.md` for behavior, build and testing.
 
+Read the [shared modding instructions](../AGENTS.md) for API, scanner, testing and logging rules. The [extraction instructions](../REFERENCE.md) and local `../reference/` folder belong to the parent library.
+
 ## Agent skills
 
 ### Issue tracker
