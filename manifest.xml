@@ -3,8 +3,8 @@
   <ID>cross_tab_hoppers</ID>
   <Name>Cross-Tab Hoppers / 跨页料斗</Name>
   <Author>stanley50z</Author>
-  <ModVersion>1.0.1</ModVersion>
-  <Description>Intake and Outlet Hoppers work across all tabs in their container. Both use their own tab first. Links within the same container still move items between the two linked tabs. / 进料斗和出料斗可以跨页取放物品，都会优先使用自己所在的那一页。同一容器内相连的料斗仍然只在两者所在的分页之间搬运物品。</Description>
+  <ModVersion>1.2.2</ModVersion>
+  <Description>Hoppers use their own tab first, then other tabs. Same-container links stay between the linked tabs. Pick tags alongside items in the intake's allow list or blacklist. Tags save on the intake and stop filtering when disabled. / 料斗优先使用所在分页，再跨页取放。同一容器内仍只在相连的两页间搬运。进料斗允许列表和黑名单可同时选择标签和物品。标签保存在进料斗上，禁用模组后不再生效。</Description>
   <GameVersions>
     <Version>1.0.1</Version>
   </GameVersions>

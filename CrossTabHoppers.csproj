@@ -38,6 +38,10 @@
       <HintPath>$(Managed)\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.UI;UnityEngine.UIModule;Unity.TextMeshPro;UnityEngine.TextRenderingModule">
+      <HintPath>$(Managed)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="0Harmony">
       <HintPath>$(Managed)\0Harmony.dll</HintPath>
       <Private>false</Private>
