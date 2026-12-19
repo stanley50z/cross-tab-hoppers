@@ -3,8 +3,8 @@
   <ID>cross_tab_hoppers_test</ID>
   <Name>Cross-Tab Hoppers Tests (dev only)</Name>
   <Author>stanley50z</Author>
-  <ModVersion>1.2.2</ModVersion>
-  <Description>Development-only tests run by tests/run_e2e.py. A test trigger starts a throwaway game, exercises the hopper and settings menu, and saves three local screenshots in ModData/cross_tab_hoppers_test. The runner restores tag preferences afterward. A demo trigger opens a storage bay instead. Uses files for screenshots and removal of the throwaway slot.</Description>
+  <ModVersion>1.1.0</ModVersion>
+  <Description>Development-only end-to-end tests for Cross-Tab Hoppers, run by tests/run_e2e.py. Does nothing unless that script has left a trigger file. When triggered it starts a throwaway new game, runs the hopper scenarios (or opens a demo bay for the Workshop preview image), deletes that save slot again (the files capability is for this), and quits.</Description>
   <GameVersions>
     <Version>1.0.1</Version>
   </GameVersions>

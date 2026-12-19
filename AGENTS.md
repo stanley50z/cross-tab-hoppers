@@ -8,7 +8,7 @@ Read the [shared modding instructions](../AGENTS.md) for API, scanner, testing a
 
 ### Issue tracker
 
-Issues and specs are GitHub issues in `stanley50z/probably-stolen-hopper-mod`. See `docs/agents/issue-tracker.md`.
+Issues and specs live in [stanley50z/cross-tab-hoppers](https://github.com/stanley50z/cross-tab-hoppers/issues). See [the issue tracker guide](docs/agents/issue-tracker.md).
 
 ### Triage labels
 

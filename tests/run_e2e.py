@@ -5,13 +5,12 @@
 Builds and installs both mods, leaves a trigger for the test mod, launches the game and waits. The test mod
 starts a throwaway new game, runs the hopper scenarios, deletes that save slot, restores the save-index
 counters, writes results.txt and quits. This script then checks that every existing save file is unchanged
-and that the save index is back to its earlier content, and prints the results. The settings test presses
-Apply in the game. This script restores the original hopper settings file on exit. Exit code 0 means all passed.
+and that the save index is back to its earlier content, and prints the results. Exit code 0 means all passed.
 
 One-time setup per machine (the game lets only the player approve mods):
   1. Run this script once; it installs the test mod and stops with "test mod is not active".
   2. In the game's Mods menu activate "Cross-Tab Hoppers Tests (dev only)" (it asks for the files
-     capability for the three local game screenshots and throwaway slot cleanup) and "Cross-Tab Hoppers".
+     capability; it uses it to delete its own throwaway save slot) and "Cross-Tab Hoppers".
   3. Turn on Developer mode for both, so rebuilt DLLs load without a new approval. Quit the game.
 
 Game folder: GameDir in local.props at the repo root, else PROBABLY_STOLEN_DIR, else the default Steam path.
@@ -39,7 +38,6 @@ DATA_DIR = Path(os.environ.get("USERPROFILE", str(Path.home()))) / "AppData" / "
 MOD_DATA = DATA_DIR / "ModData" / TEST_MOD_ID
 PLAYER_LOG = DATA_DIR / "Player.log"
 INDEX = DATA_DIR / "saves_index.es3"
-TAG_CONFIG = DATA_DIR / "ModConfigs" / "cross_tab_hoppers.json"
 
 
 def game_dir() -> Path:
@@ -114,20 +112,6 @@ def main() -> int:
     for path in DATA_DIR.glob("save*.es3"):
         shutil.copy2(path, backup / path.name)
 
-    # Exercise the real Apply button without leaving test preferences in the user's profile.
-    original = TAG_CONFIG.read_bytes() if TAG_CONFIG.exists() else None
-    try:
-        return run_game(args, exe, backup, saves_before, index_before)
-    finally:
-        if not args.demo:
-            if original is None:
-                TAG_CONFIG.unlink(missing_ok=True)
-            elif not TAG_CONFIG.exists() or TAG_CONFIG.read_bytes() != original:
-                TAG_CONFIG.write_bytes(original)
-
-
-def run_game(args, exe, backup, saves_before, index_before):
-    """Run the triggered game and check the throwaway save was cleaned up."""
     MOD_DATA.mkdir(parents=True, exist_ok=True)
     results_file = MOD_DATA / "results.txt"
     results_file.unlink(missing_ok=True)
